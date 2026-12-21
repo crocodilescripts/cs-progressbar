@@ -1,12 +1,12 @@
 -- CS Progressbar by Crocodile Scripts (byCrocodile) - https://cs-script-s.tebex.store
--- Free to use and modify (MIT licence, see LICENSE). Keep this credit.
+-- Free to use and modify (CC BY-NC 4.0, see LICENSE). Keep this credit. Not for sale.
 fx_version 'cerulean'
 lua54 'yes'
 game 'gta5'
 
 name        'cs-progressbar'
 author      'byCrocodile'
-license 'MIT'
+license 'CC-BY-NC-4.0'
 version     '1.0.0'
 description 'CS Progressbar'
 
