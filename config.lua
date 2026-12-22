@@ -3,7 +3,7 @@
 
 Config = {}
 
-Config.Locale = 'ro'                                -- 'en' or 'ro'
+Config.Locale = 'en'                                -- 'en' or 'ro'
 Config.Style = 'bar'                                -- 'bar' (v2, slanted blocks) or 'wheel' (v1, circle)
 Config.Bottom = 18                                  -- distance from the bottom of the screen in percent, higher number = higher bar
 Config.Scale = 0.72                                 -- size of the bar, 1.0 = full size

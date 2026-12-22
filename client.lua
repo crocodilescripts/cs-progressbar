@@ -55,7 +55,15 @@ end
 
 local function start(data, onStart, onTick, onFinish)
     local ped = PlayerPedId()
-    if active or (IsEntityDead(ped) and not data.useWhileDead) then return end
+    if active then
+        if onFinish then onFinish(true) end
+        return
+    end
+    data.duration = tonumber(data.duration)
+    if not data.duration or data.duration < 0 or (IsEntityDead(ped) and not data.useWhileDead) then
+        if onFinish then onFinish(true) end
+        return
+    end
     active, cancelled, action = true, false, data
     LocalPlayer.state:set('inv_busy', true, true)
     SendNUIMessage({
@@ -66,10 +74,10 @@ local function start(data, onStart, onTick, onFinish)
     if data.prop and data.prop.model then attach(data.prop, ped) end
     if data.propTwo and data.propTwo.model then attach(data.propTwo, ped) end
     CreateThread(function()
-        if onStart then onStart() end
+        if onStart then pcall(onStart) end
         local began = GetGameTimer()
         local disabled = data.controlDisables or {}
-        while GetGameTimer() - began < data.duration do
+        while not cancelled and GetGameTimer() - began < data.duration do
             Wait(0)
             for kind, list in pairs(controls) do
                 if disabled[kind] then
@@ -77,13 +85,13 @@ local function start(data, onStart, onTick, onFinish)
                 end
             end
             if disabled.disableCombat then DisablePlayerFiring(PlayerId(), true) end
-            if onTick then onTick() end
+            if onTick then pcall(onTick) end
             if data.canCancel and IsControlJustPressed(0, Config.CancelKey) then cancelled = true break end
             if IsEntityDead(PlayerPedId()) and not data.useWhileDead then cancelled = true break end
         end
         SendNUIMessage({ action = cancelled and 'cancel' or 'done', message = texts.cancelled })
         cleanup()
-        if onFinish then onFinish(cancelled) end
+        if onFinish then pcall(onFinish, cancelled) end
     end)
 end
 
@@ -93,3 +101,10 @@ exports('ProgressWithTickEvent', function(data, onTick, finish) start(data, nil,
 exports('ProgressWithStartAndTick', function(data, onStart, onTick, finish) start(data, onStart, onTick, finish) end)
 exports('isDoingSomething', function() return active end)
 exports('Cancel', function() if active then cancelled = true end end)
+
+AddEventHandler('onResourceStop', function(resource)
+    if resource == GetCurrentResourceName() and active then
+        SendNUIMessage({ action = 'cancel', message = '' })
+        cleanup()
+    end
+end)
