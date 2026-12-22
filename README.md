@@ -5,6 +5,7 @@ Progress bar by Crocodile Scripts. Two looks: `bar` (slanted blocks) and `wheel`
 ## Install
 1. Put the folder `cs-progressbar` in your resources.
 2. Add `ensure cs-progressbar` to your server.cfg.
+3. If you already have a `progressbar` resource (the QBCore recipe ships one), delete it or stop starting it.
 
 ## Settings (config.lua)
 - `Config.Locale` 'en' or 'ro'

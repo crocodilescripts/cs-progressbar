@@ -35,7 +35,9 @@ local function cleanup()
     local ped = PlayerPedId()
     local anim = action.animation
     if anim then
-        if anim.task or (anim.animDict and anim.anim) then
+        if anim.task then
+            ClearPedTasks(ped)
+        elseif anim.animDict and anim.anim then
             StopAnimTask(ped, anim.animDict, anim.anim, 1.0)
             ClearPedSecondaryTask(ped)
         else

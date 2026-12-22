@@ -7,7 +7,7 @@ game 'gta5'
 name        'cs-progressbar'
 author      'byCrocodile'
 license 'CC-BY-NC-4.0'
-version '1.0.1'
+version '1.0.2'
 description 'CS Progressbar'
 
 provide 'progressbar'                                   -- scripts that still call the old qb progressbar use this one
