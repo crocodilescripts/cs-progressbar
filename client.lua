@@ -78,18 +78,23 @@ local function start(data, onStart, onTick, onFinish)
     CreateThread(function()
         if onStart then pcall(onStart) end
         local began = GetGameTimer()
-        local disabled = data.controlDisables or {}
+        local disabled, blocked = data.controlDisables or {}, {}
+        for kind, list in pairs(controls) do
+            if disabled[kind] then
+                for _, control in ipairs(list) do blocked[#blocked + 1] = control end
+            end
+        end
+        local me, checked = PlayerId(), 0
         while not cancelled and GetGameTimer() - began < data.duration do
             Wait(0)
-            for kind, list in pairs(controls) do
-                if disabled[kind] then
-                    for _, control in ipairs(list) do DisableControlAction(0, control, true) end
-                end
-            end
-            if disabled.disableCombat then DisablePlayerFiring(PlayerId(), true) end
+            for i = 1, #blocked do DisableControlAction(0, blocked[i], true) end
+            if disabled.disableCombat then DisablePlayerFiring(me, true) end
             if onTick then pcall(onTick) end
             if data.canCancel and IsControlJustPressed(0, Config.CancelKey) then cancelled = true break end
-            if IsEntityDead(PlayerPedId()) and not data.useWhileDead then cancelled = true break end
+            if not data.useWhileDead and GetGameTimer() >= checked then
+                checked = GetGameTimer() + 100
+                if IsEntityDead(PlayerPedId()) then cancelled = true break end
+            end
         end
         SendNUIMessage({ action = cancelled and 'cancel' or 'done', message = texts.cancelled })
         cleanup()

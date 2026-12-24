@@ -3,7 +3,7 @@ const dots = document.getElementById('dots');
 const blocks = document.getElementById('blocks');
 const percent = document.getElementById('percent');
 const pct = document.getElementById('pct');
-let frame = null, hide = null, ring = 0, segments = 0;
+let frame = null, hide = null, ring = 0, segments = 0, was = [-1, -1, -1];
 
 function build(rings, parts) {
     if (rings !== ring) {
@@ -24,12 +24,15 @@ function build(rings, parts) {
 
 function paint(value) {
     const shown = Math.round(value * 100);
-    percent.textContent = shown;
-    pct.textContent = shown + '%';
     const lit = Math.round(value * ring);
-    Array.prototype.forEach.call(dots.children, (el, i) => el.classList.toggle('on', i < lit));
     const filled = Math.round(value * segments);
-    Array.prototype.forEach.call(blocks.children, (el, i) => el.classList.toggle('on', i < filled));
+    if (shown !== was[0]) {
+        percent.textContent = shown;
+        pct.textContent = shown + '%';
+    }
+    if (lit !== was[1]) Array.prototype.forEach.call(dots.children, (el, i) => el.classList.toggle('on', i < lit));
+    if (filled !== was[2]) Array.prototype.forEach.call(blocks.children, (el, i) => el.classList.toggle('on', i < filled));
+    was = [shown, lit, filled];
 }
 
 function close(delay) {
@@ -57,6 +60,7 @@ window.addEventListener('message', (event) => {
         document.getElementById('description').textContent = data.description || '';
         box.classList.remove('cancel', 'bar', 'wheel');
         box.classList.add(data.style === 'wheel' ? 'wheel' : 'bar', 'show');
+        was = [-1, -1, -1];
         paint(0);
         requestAnimationFrame(() => box.classList.add('in'));
         const began = performance.now();
